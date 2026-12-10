@@ -124,7 +124,7 @@ test('política bloqueia cancelamento por convidado', () => {
     }), erro => erro instanceof ErroAplicacao && erro.status === 403);
 });
 
-test('convite reserva a agenda de participante cadastrado quando há disponibilidade', async () => {
+test('convite para participante cadastrado aguarda resposta antes de reservar a agenda', async () => {
     const ambiente = criarAmbiente();
     try {
         const convidado = new UsuarioRepositorio(ambiente.banco.conexao).criar({
@@ -151,12 +151,12 @@ test('convite reserva a agenda de participante cadastrado quando há disponibili
             'Convite de teste'
         );
 
-        assert.equal(convites[0].status, 'RESERVADO_NA_AGENDA');
+        assert.equal(convites[0].status, 'PENDENTE');
         assert.equal(ambiente.compromissos.temConflito(
             convidado.id,
             inicio,
             new Date(new Date(inicio).getTime() + 30 * 60_000).toISOString()
-        ), true);
+        ), false);
     } finally {
         ambiente.banco.fechar();
     }
