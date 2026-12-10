@@ -11,7 +11,7 @@ export class AgendaRepositorio {
             FROM compromisso c
             LEFT JOIN categoria cat ON cat.id = c.categoria_id
             JOIN usuario u ON u.id = c.usuario_id
-            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ?
+            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ? AND p.status = 'ACEITO'
             WHERE c.id = ?
                 AND (? IS NULL OR c.usuario_id = ? OR p.usuario_id IS NOT NULL)
             LIMIT 1
@@ -42,7 +42,7 @@ export class AgendaRepositorio {
             FROM compromisso c
             LEFT JOIN categoria cat ON cat.id = c.categoria_id
             JOIN usuario u ON u.id = c.usuario_id
-            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ?
+            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ? AND p.status = 'ACEITO'
             WHERE ${condicoes.join(' AND ')}
             ORDER BY c.data_hora_inicio
         `).all(usuarioId, usuarioId, ...parametros);
@@ -56,7 +56,7 @@ export class AgendaRepositorio {
         return this.conexao.prepare(`
             SELECT DISTINCT c.id AS compromisso_id, c.data_hora_inicio, c.data_hora_fim
             FROM compromisso c
-            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ?
+            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ? AND p.status = 'ACEITO'
             WHERE c.status = 'CONFIRMADO'
                 AND c.data_hora_inicio < ?
                 AND c.data_hora_fim > ?

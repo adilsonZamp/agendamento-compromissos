@@ -16,7 +16,7 @@ export class ModalCompromisso {
         document.querySelector('#cancelarModal').addEventListener('click', () => this.modal.close());
     }
 
-    async abrir(categorias, dataInicial = Utilitarios.dataLocal(), compromisso = null) {
+    async abrir(categorias, dataInicial = Utilitarios.dataLocal(), compromisso = null, convites = []) {
         this.categorias = categorias;
         this.id = compromisso?.id || null;
         this.formulario.reset();
@@ -25,6 +25,13 @@ export class ModalCompromisso {
         document.querySelector('#tituloModal').textContent = this.id ? 'Reagendar compromisso' : 'Novo compromisso';
         document.querySelector('#salvarCompromisso').textContent = this.id ? 'Salvar novo horário' : 'Salvar compromisso';
         document.querySelector('#blocoConvites').classList.toggle('oculto', Boolean(this.id));
+        const blocoRespostas = document.querySelector('#blocoRespostasConvite');
+        blocoRespostas.classList.toggle('oculto', !this.id || convites.length === 0);
+        document.querySelector('#respostasConvite').innerHTML = convites.map(convite => {
+            const status = { PENDENTE: 'Aguardando resposta', ACEITO: 'Aceito', RECUSADO: 'Recusado' }[convite.status] || convite.status;
+            const classe = convite.status === 'RECUSADO' ? 'falha' : convite.status === 'ACEITO' ? 'sucesso' : 'pendente';
+            return `<article class="resposta-convite-item"><div><strong>${Utilitarios.escapar(convite.email_convidado)}</strong><span class="etiqueta-status ${classe}">${status}</span></div>${convite.motivo_recusa ? `<p>Motivo: ${Utilitarios.escapar(convite.motivo_recusa)}</p>` : ''}</article>`;
+        }).join('');
 
         const seletorCategorias = document.querySelector('#categoriaCompromisso');
         seletorCategorias.innerHTML = '<option value="">Sem categoria</option>' + categorias.map(categoria =>

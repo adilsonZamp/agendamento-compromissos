@@ -48,7 +48,7 @@ export class CompromissoRepositorio {
         return Boolean(this.conexao.prepare(`
             SELECT 1
             FROM compromisso c
-            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ?
+            LEFT JOIN participacao p ON p.compromisso_id = c.id AND p.usuario_id = ? AND p.status = 'ACEITO'
             WHERE c.status = 'CONFIRMADO'
                 AND c.data_hora_inicio < ?
                 AND c.data_hora_fim > ?
@@ -58,11 +58,13 @@ export class CompromissoRepositorio {
         `).get(...parametros));
     }
 
-    adicionarParticipacao(usuarioId, compromissoId) {
+    adicionarParticipacao(usuarioId, compromissoId, status = 'ACEITO') {
         this.conexao.prepare(`
-            INSERT OR IGNORE INTO participacao (id, usuario_id, compromisso_id, status)
-            VALUES (?, ?, ?, 'PENDENTE')
-        `).run(randomUUID(), usuarioId, compromissoId);
+            INSERT INTO participacao (id, usuario_id, compromisso_id, status, data_resposta)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(usuario_id, compromisso_id) DO UPDATE SET
+                status = excluded.status, data_resposta = excluded.data_resposta
+        `).run(randomUUID(), usuarioId, compromissoId, status, new Date().toISOString());
     }
 
     buscarCompromissoDoResponsavel(id, usuarioId) {
@@ -83,7 +85,7 @@ export class CompromissoRepositorio {
             }
 
             const participantes = this.conexao.prepare(`
-                SELECT usuario_id FROM participacao WHERE compromisso_id = ?
+                SELECT usuario_id FROM participacao WHERE compromisso_id = ? AND status = 'ACEITO'
             `).all(id);
 
             for (const participante of participantes) {

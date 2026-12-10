@@ -17,15 +17,16 @@ export class Roteador {
             { metodo: 'POST', caminho: /^\/api\/auth\/entrar$/, protegido: false, executar: contexto => autenticacao.entrar(contexto.requisicao, contexto.resposta, contexto.dados) },
             { metodo: 'POST', caminho: /^\/api\/auth\/sair$/, protegido: false, executar: contexto => autenticacao.sair(contexto.requisicao, contexto.resposta) },
             { metodo: 'GET', caminho: /^\/api\/auth\/atual$/, protegido: true, executar: contexto => autenticacao.atual(contexto.requisicao, contexto.resposta, contexto.usuario) },
-            { metodo: 'GET', caminho: /^\/api\/compromissos$/, protegido: true, executar: contexto => compromisso.listar(contexto.requisicao, contexto.resposta, contexto.usuario, contexto.parametros, contexto.url) },
-            { metodo: 'POST', caminho: /^\/api\/compromissos$/, protegido: true, executar: contexto => compromisso.criar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
-            { metodo: 'GET', caminho: /^\/api\/disponibilidade$/, protegido: true, executar: contexto => compromisso.disponibilidade(contexto.requisicao, contexto.resposta, contexto.usuario, contexto.parametros, contexto.url) },
-            { metodo: 'PATCH', caminho: /^\/api\/compromissos\/([^/]+)\/reagendar$/, protegido: true, executar: contexto => compromisso.reagendar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario, contexto.parametros) },
-            { metodo: 'PATCH', caminho: /^\/api\/compromissos\/([^/]+)\/cancelar$/, protegido: true, executar: contexto => compromisso.cancelar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario, contexto.parametros) },
-            { metodo: 'GET', caminho: /^\/api\/categorias$/, protegido: true, executar: contexto => categoria.listar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
-            { metodo: 'POST', caminho: /^\/api\/categorias$/, protegido: true, executar: contexto => categoria.criar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
-            { metodo: 'GET', caminho: /^\/api\/convites$/, protegido: true, executar: contexto => convite.listar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
-            { metodo: 'GET', caminho: /^\/api\/notificacoes$/, protegido: true, executar: contexto => convite.notificacoes(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
+            { metodo: 'GET', caminho: /^\/api\/compromissos$/, protegido: true, usuarioComum: true, executar: contexto => compromisso.listar(contexto.requisicao, contexto.resposta, contexto.usuario, contexto.parametros, contexto.url) },
+            { metodo: 'POST', caminho: /^\/api\/compromissos$/, protegido: true, usuarioComum: true, executar: contexto => compromisso.criar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
+            { metodo: 'GET', caminho: /^\/api\/disponibilidade$/, protegido: true, usuarioComum: true, executar: contexto => compromisso.disponibilidade(contexto.requisicao, contexto.resposta, contexto.usuario, contexto.parametros, contexto.url) },
+            { metodo: 'PATCH', caminho: /^\/api\/compromissos\/([^/]+)\/reagendar$/, protegido: true, usuarioComum: true, executar: contexto => compromisso.reagendar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario, contexto.parametros) },
+            { metodo: 'PATCH', caminho: /^\/api\/compromissos\/([^/]+)\/cancelar$/, protegido: true, usuarioComum: true, executar: contexto => compromisso.cancelar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario, contexto.parametros) },
+            { metodo: 'GET', caminho: /^\/api\/categorias$/, protegido: true, usuarioComum: true, executar: contexto => categoria.listar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
+            { metodo: 'POST', caminho: /^\/api\/categorias$/, protegido: true, usuarioComum: true, executar: contexto => categoria.criar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
+            { metodo: 'GET', caminho: /^\/api\/convites$/, protegido: true, usuarioComum: true, executar: contexto => convite.listar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
+            { metodo: 'PATCH', caminho: /^\/api\/convites\/([^/]+)\/responder$/, protegido: true, usuarioComum: true, executar: contexto => convite.responder(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario, contexto.parametros) },
+            { metodo: 'GET', caminho: /^\/api\/notificacoes$/, protegido: true, usuarioComum: true, executar: contexto => convite.notificacoes(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario) },
             { metodo: 'GET', caminho: /^\/api\/indicadores$/, protegido: true, executar: contexto => indicador.consultar(contexto.requisicao, contexto.resposta, contexto.dados, contexto.usuario, contexto.parametros, contexto.url) }
         ];
     }
@@ -46,6 +47,10 @@ export class Roteador {
 
             if (rota.protegido && !usuario) {
                 throw new ErroAplicacao('Faça login para continuar.', 401, 'NAO_AUTENTICADO');
+            }
+
+            if (rota.usuarioComum && usuario.perfil === 'ADMIN') {
+                throw new ErroAplicacao('Acesso permitido apenas ao painel de indicadores para administradores.', 403, 'ACESSO_NEGADO');
             }
 
             const dados = ['POST', 'PUT', 'PATCH'].includes(requisicao.method)

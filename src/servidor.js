@@ -73,7 +73,7 @@ const controladores = {
     autenticacao: new AutenticacaoController(autenticacaoService, sessaoRepositorio),
     compromisso: new CompromissoController(compromissoService, disponibilidadeService),
     categoria: new CategoriaController(categoriaService),
-    convite: new ConviteController(conviteRepositorio, notificacaoRepositorio),
+    convite: new ConviteController(conviteRepositorio, notificacaoRepositorio, conviteService),
     indicador: new IndicadorController(indicadorService)
 };
 

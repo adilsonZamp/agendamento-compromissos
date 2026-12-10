@@ -43,6 +43,11 @@ class Aplicacao {
         });
 
         document.querySelector('#formCancelamento').addEventListener('submit', evento => this.cancelarCompromisso(evento));
+        document.querySelector('#listaConvites').addEventListener('click', evento => this.acionarConvite(evento));
+        document.querySelector('#formRespostaConvite').addEventListener('submit', evento => this.recusarConvite(evento));
+        document.querySelectorAll('[data-fechar-resposta]').forEach(botao => {
+            botao.addEventListener('click', () => document.querySelector('#modalRespostaConvite').close());
+        });
         document.querySelectorAll('[data-fechar-cancelamento]').forEach(botao => {
             botao.addEventListener('click', () => document.querySelector('#modalCancelamento').close());
         });
@@ -67,6 +72,18 @@ class Aplicacao {
         document.querySelector('#emailUsuario').textContent = usuario.email;
         document.querySelector('#avatarUsuario').textContent = usuario.nome.charAt(0).toUpperCase();
         document.querySelector('#menuIndicadores').classList.toggle('oculto', usuario.perfil !== 'ADMIN');
+        document.querySelectorAll('.item-menu:not(#menuIndicadores)').forEach(botao => {
+            botao.classList.toggle('oculto', usuario.perfil === 'ADMIN');
+        });
+        document.querySelector('.rotulo-menu').classList.toggle('oculto', usuario.perfil === 'ADMIN');
+        document.querySelector('.dica-lateral').classList.toggle('oculto', usuario.perfil === 'ADMIN');
+        document.querySelector('.cabecalho-pagina .sobretitulo').textContent = usuario.perfil === 'ADMIN' ? 'PAINEL ADMINISTRATIVO' : 'SEU ESPAÇO PESSOAL';
+        document.querySelector('#botaoNovoCompromisso').classList.toggle('oculto', usuario.perfil === 'ADMIN');
+        if (usuario.perfil === 'ADMIN') {
+            await this.abrirTela('indicadores');
+            return;
+        }
+        await this.abrirTela('calendario');
         await this.carregarDados();
     }
 
@@ -151,7 +168,41 @@ class Aplicacao {
     }
 
     async abrirCompromisso(compromisso) {
-        await this.modalCompromisso.abrir(this.categorias, this.diaSelecionado, compromisso);
+        const convites = this.convites.filter(convite => convite.papel === 'ENVIADO' && convite.compromisso_id === compromisso.id);
+        await this.modalCompromisso.abrir(this.categorias, this.diaSelecionado, compromisso, convites);
+    }
+
+    acionarConvite(evento) {
+        const botao = evento.target.closest('[data-acao-convite]');
+        if (!botao) return;
+        const conviteId = botao.dataset.conviteId;
+        if (botao.dataset.acaoConvite === 'ACEITAR') {
+            this.responderConvite(conviteId, 'ACEITAR');
+            return;
+        }
+        document.querySelector('#idConviteResposta').value = conviteId;
+        document.querySelector('#motivoRecusaConvite').value = '';
+        document.querySelector('#erroRespostaConvite').textContent = '';
+        document.querySelector('#modalRespostaConvite').showModal();
+    }
+
+    async recusarConvite(evento) {
+        evento.preventDefault();
+        const conviteId = document.querySelector('#idConviteResposta').value;
+        const motivo = document.querySelector('#motivoRecusaConvite').value;
+        await this.responderConvite(conviteId, 'RECUSAR', motivo, '#erroRespostaConvite');
+    }
+
+    async responderConvite(conviteId, acao, motivo = '', seletorErro = null) {
+        try {
+            await Api.atualizar(`/api/convites/${conviteId}/responder`, { acao, motivo });
+            document.querySelector('#modalRespostaConvite').close();
+            this.mostrarAviso(acao === 'ACEITAR' ? 'Convite aceito; o compromisso foi adicionado à sua agenda.' : 'Recusa enviada ao organizador.');
+            await this.carregarDados();
+        } catch (erro) {
+            if (seletorErro) document.querySelector(seletorErro).textContent = erro.message;
+            else this.mostrarAviso(erro.message);
+        }
     }
 
     abrirCancelamento(id) {
@@ -183,6 +234,7 @@ class Aplicacao {
     async abrirTela(tela) {
         const telas = ['calendario', 'convites', 'notificacoes', 'indicadores'];
         if (tela === 'indicadores' && this.usuario.perfil !== 'ADMIN') return;
+        if (this.usuario.perfil === 'ADMIN' && tela !== 'indicadores') return;
 
         for (const nome of telas) {
             document.querySelector(`#tela${nome.charAt(0).toUpperCase()}${nome.slice(1)}`).classList.toggle('oculto', nome !== tela);
@@ -218,7 +270,7 @@ class Aplicacao {
         const fim = document.querySelector('#fimIndicadores').value;
         try {
             const resposta = await Api.consultar(`/api/indicadores?inicio=${inicio}&fim=${fim}`);
-            this.painelUI.renderizarIndicadores(resposta.indicadores);
+            this.painelUI.renderizarIndicadores(resposta.indicadores, inicio, fim);
         } catch (erro) {
             this.mostrarAviso(erro.message);
         }

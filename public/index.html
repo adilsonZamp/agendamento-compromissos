@@ -106,9 +106,13 @@
             </section>
 
             <section id="telaIndicadores" class="tela-conteudo oculto">
-                <div class="cabecalho-secao"><div><h2>Indicadores de uso</h2><p>Resumo dos registros realizados no período.</p></div><div class="filtro-periodo"><input id="inicioIndicadores" type="date" aria-label="Data inicial"><input id="fimIndicadores" type="date" aria-label="Data final"><button id="consultarIndicadores" class="botao botao-secundario" type="button">Consultar</button></div></div>
+                <div class="cabecalho-secao"><div><h2>Visão geral do sistema</h2><p id="resumoPeriodoIndicadores">Atividade e crescimento no período selecionado.</p></div><div class="filtro-periodo"><label>De <input id="inicioIndicadores" type="date" aria-label="Data inicial"></label><label>Até <input id="fimIndicadores" type="date" aria-label="Data final"></label><button id="consultarIndicadores" class="botao botao-secundario" type="button">Atualizar painel</button></div></div>
                 <div id="cartoesIndicadores" class="faixa-indicadores"></div>
-                <div class="cartao-tabela"><h3>Interações registradas</h3><div id="listaInteracoes" class="lista-tabela"></div></div>
+                <div class="grade-painel-admin">
+                    <section class="cartao-tabela cartao-atividade"><div class="titulo-cartao-admin"><div><h3>Compromissos criados</h3><p>Distribuição por dia no período</p></div><span class="selo-admin">VOLUME</span></div><div id="graficoCompromissos" class="grafico-admin"></div></section>
+                    <section class="cartao-tabela"><div class="titulo-cartao-admin"><div><h3>Atividade registrada</h3><p>Ações realizadas no sistema</p></div></div><div id="listaInteracoes" class="lista-tabela"></div></section>
+                </div>
+                <section class="cartao-tabela cartao-ranking-admin"><div class="titulo-cartao-admin"><div><h3>Ranking de usuários</h3><p>Uso no período: ações, compromissos e convites enviados</p></div><span class="selo-admin">POR ATIVIDADE</span></div><div id="rankingUsuarios" class="lista-ranking-admin"></div></section>
             </section>
         </section>
     </div>
@@ -129,10 +133,21 @@
             <label class="campo">Local <span class="texto-opcional">(opcional)</span><input id="localCompromisso" type="text" maxlength="255" placeholder="Ex.: Sala 02 ou Google Meet"></label>
             <label class="campo">Descrição <span class="texto-opcional">(opcional)</span><textarea id="descricaoCompromisso" rows="2" maxlength="2000" placeholder="Adicione detalhes importantes"></textarea></label>
             <div id="blocoConvites">
-                <label class="campo">Convidar participantes <span class="texto-opcional">(opcional)</span><textarea id="emailsConvidados" rows="2" placeholder="Separe os e-mails por vírgula"></textarea><small>O envio é simulado nesta prova de conceito. Participantes já cadastrados terão o horário reservado na própria agenda, se estiver livre.</small></label>
+                <label class="campo">Convidar participantes <span class="texto-opcional">(opcional)</span><textarea id="emailsConvidados" rows="2" placeholder="Separe os e-mails por vírgula"></textarea><small>Participantes cadastrados recebem o convite e escolhem se aceitam. O horário só é reservado após o aceite.</small></label>
             </div>
+            <section id="blocoRespostasConvite" class="bloco-respostas-convite oculto"><h3>Respostas dos convidados</h3><div id="respostasConvite"></div></section>
             <p id="erroCompromisso" class="mensagem-erro" role="alert"></p>
             <div class="acoes-modal"><button id="cancelarModal" class="botao botao-secundario" type="button">Cancelar</button><button id="salvarCompromisso" class="botao botao-primario" type="submit">Salvar compromisso</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="modalRespostaConvite" class="modal-compromisso modal-pequeno">
+        <form id="formRespostaConvite" method="dialog">
+            <div class="cabecalho-modal"><div><span class="sobretitulo">CONVITE</span><h2>Recusar convite</h2></div><button class="botao-icone" data-fechar-resposta type="button" aria-label="Fechar">×</button></div>
+            <input id="idConviteResposta" type="hidden">
+            <label class="campo">Motivo da recusa<textarea id="motivoRecusaConvite" rows="3" maxlength="500" required placeholder="Conte ao organizador por que não poderá participar"></textarea></label>
+            <p id="erroRespostaConvite" class="mensagem-erro" role="alert"></p>
+            <div class="acoes-modal"><button class="botao botao-secundario" data-fechar-resposta type="button">Voltar</button><button class="botao botao-perigo" type="submit">Enviar recusa</button></div>
         </form>
     </dialog>
 

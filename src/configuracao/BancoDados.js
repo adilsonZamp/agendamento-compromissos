@@ -73,6 +73,8 @@ export class BancoDados {
                 mensagem TEXT,
                 status TEXT NOT NULL,
                 data_envio TEXT NOT NULL,
+                data_resposta TEXT,
+                motivo_recusa TEXT,
                 UNIQUE(compromisso_id, email_convidado)
             );
 
@@ -115,6 +117,25 @@ export class BancoDados {
                 ON interacao(data_criacao);
             CREATE INDEX IF NOT EXISTS idx_notificacao_usuario
                 ON notificacao(usuario_id, data_criacao);
+        `);
+
+        const colunasConvite = new Set(this.conexao.prepare('PRAGMA table_info(convite)').all().map(coluna => coluna.name));
+        if (!colunasConvite.has('data_resposta')) this.conexao.exec('ALTER TABLE convite ADD COLUMN data_resposta TEXT');
+        if (!colunasConvite.has('motivo_recusa')) this.conexao.exec('ALTER TABLE convite ADD COLUMN motivo_recusa TEXT');
+        this.conexao.exec(`
+            UPDATE participacao
+            SET status = 'ACEITO'
+            WHERE status = 'PENDENTE' AND EXISTS (
+                SELECT 1 FROM convite v
+                JOIN usuario u ON lower(u.email) = lower(v.email_convidado)
+                WHERE v.compromisso_id = participacao.compromisso_id
+                    AND u.id = participacao.usuario_id
+                    AND v.status = 'RESERVADO_NA_AGENDA'
+            );
+            UPDATE convite SET status = 'ACEITO', data_resposta = data_envio
+                WHERE status = 'RESERVADO_NA_AGENDA';
+            UPDATE convite SET status = 'PENDENTE'
+                WHERE status IN ('PENDENTE_ENVIO_SIMULADO', 'CONFLITO_AGENDA');
         `);
     }
 
