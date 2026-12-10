@@ -1,0 +1,15 @@
+{
+  "name": "sistema-agendamento-compromissos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MVP acadêmico de sistema de agendamento de compromissos.",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/servidor.js",
+    "dev": "node --watch --env-file-if-exists=.env src/servidor.js",
+    "test": "node --test"
+  }
+}

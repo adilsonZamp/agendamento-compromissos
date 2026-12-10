@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Agenda — Sistema de Compromissos</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+    <main id="telaAutenticacao" class="tela-autenticacao">
+        <section class="cartao-autenticacao">
+            <div class="marca marca-grande"><span class="marca-icone">A</span><span>agenda<span class="ponto">.</span></span></div>
+            <p class="subtitulo">Organize seu tempo com simplicidade.</p>
+            <div class="abas-autenticacao">
+                <button id="abaEntrar" class="aba ativa" type="button">Entrar</button>
+                <button id="abaCadastro" class="aba" type="button">Criar conta</button>
+            </div>
+            <form id="formAutenticacao" class="formulario">
+                <label id="campoNome" class="campo oculto">
+                    Nome completo
+                    <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome">
+                </label>
+                <label class="campo">
+                    E-mail
+                    <input id="email" name="email" type="email" required autocomplete="email" placeholder="voce@email.com">
+                </label>
+                <label class="campo">
+                    Senha
+                    <input id="senha" name="senha" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
+                </label>
+                <button id="botaoAutenticar" class="botao botao-primario botao-cheio" type="submit">Entrar</button>
+                <p id="erroAutenticacao" class="mensagem-erro" role="alert"></p>
+            </form>
+            <p class="nota-autenticacao">Seus compromissos ficam salvos neste ambiente de demonstração.</p>
+        </section>
+    </main>
+
+    <div id="telaAplicacao" class="layout-principal oculto">
+        <aside class="barra-lateral">
+            <a href="#calendario" class="marca"><span class="marca-icone">A</span><span>agenda<span class="ponto">.</span></span></a>
+            <div class="rotulo-menu">ESPAÇO DE TRABALHO</div>
+            <nav class="menu-principal" aria-label="Navegação principal">
+                <button class="item-menu ativo" data-tela="calendario" type="button"><span>▦</span> Calendário</button>
+                <button class="item-menu" data-tela="convites" type="button"><span>✉</span> Convites</button>
+                <button class="item-menu" data-tela="notificacoes" type="button"><span>◷</span> Notificações</button>
+                <button id="menuIndicadores" class="item-menu oculto" data-tela="indicadores" type="button"><span>▤</span> Indicadores</button>
+            </nav>
+            <div class="bloco-lateral-inferior">
+                <div class="dica-lateral"><strong>Uma coisa de cada vez.</strong><span>Planeje seus compromissos e mantenha sua rotina organizada.</span></div>
+                <div class="perfil-usuario">
+                    <div id="avatarUsuario" class="avatar">U</div>
+                    <div class="perfil-dados"><strong id="nomeUsuario">Usuário</strong><span id="emailUsuario">email@exemplo.com</span></div>
+                    <button id="botaoSair" class="botao-icone" type="button" title="Sair" aria-label="Sair">↪</button>
+                </div>
+            </div>
+        </aside>
+
+        <section class="conteudo-principal">
+            <header class="cabecalho-pagina">
+                <div>
+                    <div class="sobretitulo">SEU ESPAÇO PESSOAL</div>
+                    <h1 id="tituloPagina">Calendário</h1>
+                </div>
+                <button id="botaoNovoCompromisso" class="botao botao-primario" type="button"><span>＋</span> Novo compromisso</button>
+            </header>
+
+            <section id="telaCalendario" class="tela-conteudo">
+                <div class="faixa-resumo">
+                    <article class="cartao-resumo"><span class="icone-resumo icone-azul">▦</span><div><span>Compromissos ativos</span><strong id="totalCompromissos">0</strong></div></article>
+                    <article class="cartao-resumo"><span class="icone-resumo icone-verde">◷</span><div><span>Próximos compromissos</span><strong id="totalProximos">0</strong></div></article>
+                    <article class="cartao-resumo"><span class="icone-resumo icone-roxo">✉</span><div><span>Convites enviados</span><strong id="totalConvites">0</strong></div></article>
+                </div>
+
+                <div class="cartao-calendario">
+                    <div class="controles-calendario">
+                        <div class="navegacao-data">
+                            <button id="mesAnterior" class="botao-icone botao-borda" type="button" aria-label="Período anterior">‹</button>
+                            <button id="mesSeguinte" class="botao-icone botao-borda" type="button" aria-label="Próximo período">›</button>
+                            <h2 id="rotuloPeriodo">Mês de 2026</h2>
+                            <button id="botaoHoje" class="botao botao-secundario botao-menor" type="button">Hoje</button>
+                        </div>
+                        <div class="alternador-visao">
+                            <button id="visaoSemana" class="ativa" type="button">Semana</button>
+                            <button id="visaoMes" type="button">Mês</button>
+                        </div>
+                    </div>
+                    <div id="gradeCalendario" class="grade-calendario"></div>
+                    <div class="legenda-calendario"><span><i class="ponto-legenda ponto-proprio"></i> Meu compromisso</span><span><i class="ponto-legenda ponto-convidado"></i> Como convidado</span><span><i class="ponto-legenda ponto-cancelado"></i> Cancelado</span></div>
+                </div>
+
+                <section class="painel-dia">
+                    <div class="cabecalho-painel-dia"><div><span class="sobretitulo">AGENDA DO DIA</span><h2 id="rotuloDiaSelecionado">Selecione um dia</h2></div><span id="quantidadeDia" class="contador-dia">0 compromissos</span></div>
+                    <div id="listaCompromissosDia" class="lista-compromissos"><div class="estado-vazio">Nenhum compromisso para este dia.</div></div>
+                </section>
+            </section>
+
+            <section id="telaConvites" class="tela-conteudo oculto">
+                <div class="cabecalho-secao"><div><h2>Convites</h2><p>Convites enviados e recebidos em seus compromissos.</p></div></div>
+                <div id="listaConvites" class="lista-tabela"></div>
+            </section>
+
+            <section id="telaNotificacoes" class="tela-conteudo oculto">
+                <div class="cabecalho-secao"><div><h2>Registro de notificações</h2><p>Histórico das tentativas de envio simuladas pelo sistema.</p></div></div>
+                <div id="listaNotificacoes" class="lista-tabela"></div>
+            </section>
+
+            <section id="telaIndicadores" class="tela-conteudo oculto">
+                <div class="cabecalho-secao"><div><h2>Indicadores de uso</h2><p>Resumo dos registros realizados no período.</p></div><div class="filtro-periodo"><input id="inicioIndicadores" type="date" aria-label="Data inicial"><input id="fimIndicadores" type="date" aria-label="Data final"><button id="consultarIndicadores" class="botao botao-secundario" type="button">Consultar</button></div></div>
+                <div id="cartoesIndicadores" class="faixa-indicadores"></div>
+                <div class="cartao-tabela"><h3>Interações registradas</h3><div id="listaInteracoes" class="lista-tabela"></div></div>
+            </section>
+        </section>
+    </div>
+
+    <dialog id="modalCompromisso" class="modal-compromisso">
+        <form id="formCompromisso" method="dialog">
+            <div class="cabecalho-modal"><div><span class="sobretitulo">AGENDA</span><h2 id="tituloModal">Novo compromisso</h2></div><button id="fecharModal" class="botao-icone" type="button" aria-label="Fechar">×</button></div>
+            <input id="compromissoId" type="hidden">
+            <label class="campo">Título<input id="tituloCompromisso" type="text" required maxlength="150" placeholder="Ex.: Reunião de projeto"></label>
+            <div class="grade-campos">
+                <label class="campo">Data<input id="dataCompromisso" type="date" required></label>
+                <label class="campo">Duração<select id="duracaoCompromisso"><option value="30">30 minutos</option><option value="60" selected>1 hora</option><option value="90">1 hora e 30 min</option><option value="120">2 horas</option></select></label>
+            </div>
+            <div class="grade-campos">
+                <label class="campo">Horário disponível<select id="horaCompromisso" required><option value="">Escolha uma data primeiro</option></select></label>
+                <label class="campo">Categoria<select id="categoriaCompromisso"></select></label>
+            </div>
+            <label class="campo">Local <span class="texto-opcional">(opcional)</span><input id="localCompromisso" type="text" maxlength="255" placeholder="Ex.: Sala 02 ou Google Meet"></label>
+            <label class="campo">Descrição <span class="texto-opcional">(opcional)</span><textarea id="descricaoCompromisso" rows="2" maxlength="2000" placeholder="Adicione detalhes importantes"></textarea></label>
+            <div id="blocoConvites">
+                <label class="campo">Convidar participantes <span class="texto-opcional">(opcional)</span><textarea id="emailsConvidados" rows="2" placeholder="Separe os e-mails por vírgula"></textarea><small>O envio é simulado nesta prova de conceito. Participantes já cadastrados terão o horário reservado na própria agenda, se estiver livre.</small></label>
+            </div>
+            <p id="erroCompromisso" class="mensagem-erro" role="alert"></p>
+            <div class="acoes-modal"><button id="cancelarModal" class="botao botao-secundario" type="button">Cancelar</button><button id="salvarCompromisso" class="botao botao-primario" type="submit">Salvar compromisso</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="modalCancelamento" class="modal-compromisso modal-pequeno">
+        <form id="formCancelamento" method="dialog">
+            <div class="cabecalho-modal"><div><span class="sobretitulo">CANCELAMENTO</span><h2>Cancelar compromisso</h2></div><button class="botao-icone" data-fechar-cancelamento type="button" aria-label="Fechar">×</button></div>
+            <input id="idCancelamento" type="hidden">
+            <p>O registro será mantido no histórico, mas o horário ficará disponível novamente.</p>
+            <label class="campo">Motivo <span class="texto-opcional">(opcional)</span><textarea id="motivoCancelamento" rows="3" maxlength="500" placeholder="Informe o motivo, se desejar"></textarea></label>
+            <p id="erroCancelamento" class="mensagem-erro" role="alert"></p>
+            <div class="acoes-modal"><button class="botao botao-secundario" data-fechar-cancelamento type="button">Voltar</button><button class="botao botao-perigo" type="submit">Confirmar cancelamento</button></div>
+        </form>
+    </dialog>
+
+    <div id="avisoToast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/js/Aplicacao.js"></script>
+</body>
+</html>
